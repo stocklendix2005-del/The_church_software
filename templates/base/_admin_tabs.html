@@ -1,0 +1,12 @@
+<ul class="nav nav-pills mb-4" aria-label="Church administration">
+  <li class="nav-item"><a class="nav-link {% if active == 'home' %}active{% endif %}" href="{% url 'churches:admin_home' church_slug=church.slug %}">Overview</a></li>
+  {% if 'membership.view' in church_perms %}
+    <li class="nav-item"><a class="nav-link {% if active == 'members' %}active{% endif %}" href="{% url 'members:list' church_slug=church.slug %}">Members</a></li>
+  {% endif %}
+  {% if 'roles.assign' in church_perms %}
+    <li class="nav-item"><a class="nav-link {% if active == 'roles' %}active{% endif %}" href="{% url 'permissions:roles' church_slug=church.slug %}">Roles</a></li>
+  {% endif %}
+  {% if 'church.manage' in church_perms %}
+    <li class="nav-item"><a class="nav-link {% if active == 'profile' %}active{% endif %}" href="{% url 'churches:profile' church_slug=church.slug %}">Church profile</a></li>
+  {% endif %}
+</ul>

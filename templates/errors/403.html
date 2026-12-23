@@ -1,0 +1,10 @@
+{% extends "base/base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <p class="display-3 mb-0">403</p>
+  <h1 class="h3">You don't have access to this page</h1>
+  <p class="text-muted">Your account does not have permission to view this, or your membership is not active.</p>
+  <a class="btn btn-primary" href="{% url 'landing' %}">Go to my churches</a>
+</div>
+{% endblock %}

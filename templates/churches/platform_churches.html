@@ -1,0 +1,35 @@
+{% extends "base/base.html" %}
+{% block title %}Platform · Churches{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Platform administration</h1>
+<p class="text-muted">Church registrations and status. Church members, finances and records are not shown here.</p>
+<div class="table-responsive">
+  <table class="table align-middle">
+    <caption class="visually-hidden">Registered churches</caption>
+    <thead><tr><th scope="col">Church</th><th scope="col">Registration no.</th><th scope="col">Status</th><th scope="col">Change status</th></tr></thead>
+    <tbody>
+    {% for c in churches %}
+      <tr>
+        <td>{{ c.name }}<div class="small text-muted">/c/{{ c.slug }}/</div></td>
+        <td>{{ c.registration_number|default:"—" }}</td>
+        <td><span class="badge text-bg-{% if c.status == 'active' %}success{% elif c.status == 'pending' %}warning{% else %}secondary{% endif %}">{{ c.get_status_display }}</span></td>
+        <td>
+          <form method="post" action="{% url 'platform:church_status' pk=c.pk %}" class="d-flex gap-2">{% csrf_token %}
+            <label class="visually-hidden" for="status-{{ c.pk }}">New status for {{ c.name }}</label>
+            <select id="status-{{ c.pk }}" name="status" class="form-select form-select-sm">
+              <option value="active">Activate</option>
+              <option value="suspended">Suspend</option>
+              <option value="deactivated">Deactivate</option>
+              <option value="pending">Set to pending</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="Change the status of {{ c.name }}?">Apply</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-center text-muted py-4">No churches registered yet. Add one in the platform admin site.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

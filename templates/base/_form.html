@@ -1,0 +1,21 @@
+{% comment %}Renders a whole form accessibly. Usage: {% include "base/_form.html" with form=form %}{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger" role="alert">
+    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+  </div>
+{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% for field in form.visible_fields %}
+  <div class="mb-3">
+    <label for="{{ field.id_for_label }}" class="form-label">
+      {{ field.label }}{% if field.field.required %}<span class="text-danger" aria-hidden="true"> *</span><span class="visually-hidden"> (required)</span>{% endif %}
+    </label>
+    {{ field }}
+    {% if field.help_text %}<div class="form-text" id="id_{{ field.name }}_help">{{ field.help_text }}</div>{% endif %}
+    {% if field.errors %}
+      <div class="invalid-feedback d-block" id="id_{{ field.name }}_error" role="alert">
+        {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endfor %}

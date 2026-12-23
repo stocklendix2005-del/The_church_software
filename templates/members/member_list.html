@@ -1,0 +1,71 @@
+{% extends "base/base.html" %}
+{% block title %}Members · {{ church.name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ church.name }} · Administration</h1>
+{% include "base/_admin_tabs.html" with active="members" %}
+
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-auto">
+    <label for="statusFilter" class="form-label small mb-0">Status</label>
+    <select id="statusFilter" name="status" class="form-select form-select-sm">
+      <option value="">All</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary" type="submit">Filter</button></div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <caption class="visually-hidden">Members of {{ church.name }}</caption>
+    <thead><tr>
+      <th scope="col">Name</th><th scope="col">Username</th><th scope="col">No.</th>
+      <th scope="col">Status</th><th scope="col">Requested</th><th scope="col">Actions</th>
+    </tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td>{{ m.user.get_full_name|default:"—" }}</td>
+        <td>{{ m.user.username }}</td>
+        <td>{{ m.member_number|default:"—" }}</td>
+        <td>
+          <span class="badge text-bg-{% if m.status == 'approved' %}success{% elif m.status == 'pending' %}warning{% else %}secondary{% endif %}">{{ m.get_status_display }}</span>
+          {% if m.status_reason %}<div class="small text-muted">{{ m.status_reason }}</div>{% endif %}
+        </td>
+        <td>{{ m.registered_at|date:"j M Y" }}</td>
+        <td>
+          {% if 'membership.manage' in church_perms and m.user_id != request.user.pk %}
+            {% if m.status == 'pending' %}
+              <form method="post" class="d-inline" action="{% url 'members:action' church_slug=church.slug pk=m.pk action='approve' %}">{% csrf_token %}
+                <button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+              <form method="post" class="d-inline-flex gap-1" action="{% url 'members:action' church_slug=church.slug pk=m.pk action='reject' %}">{% csrf_token %}
+                <input name="reason" class="form-control form-control-sm" required maxlength="500" placeholder="Reason" aria-label="Reason for rejecting {{ m.user.username }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+            {% elif m.status == 'approved' %}
+              <form method="post" class="d-inline-flex gap-1" action="{% url 'members:action' church_slug=church.slug pk=m.pk action='suspend' %}">{% csrf_token %}
+                <input name="reason" class="form-control form-control-sm" required maxlength="500" placeholder="Reason" aria-label="Reason for suspending {{ m.user.username }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Suspend</button></form>
+            {% elif m.status == 'suspended' %}
+              <form method="post" class="d-inline" action="{% url 'members:action' church_slug=church.slug pk=m.pk action='reinstate' %}">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-success" type="submit">Reinstate</button></form>
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No members found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if is_paginated %}
+  <nav aria-label="Member pages"><ul class="pagination">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ current_status }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ current_status }}">Next</a></li>{% endif %}
+  </ul></nav>
+{% endif %}
+{% endblock %}

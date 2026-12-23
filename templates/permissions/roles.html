@@ -1,0 +1,43 @@
+{% extends "base/base.html" %}
+{% block title %}Roles · {{ church.name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ church.name }} · Administration</h1>
+{% include "base/_admin_tabs.html" with active="roles" %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h5">Current role assignments</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <caption class="visually-hidden">Role assignments in {{ church.name }}</caption>
+        <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for a in assignments %}
+          <tr>
+            <td>{{ a.user.get_full_name|default:a.user.username }}<div class="small text-muted">{{ a.user.username }}</div></td>
+            <td>{{ a.role.name }}</td>
+            <td>
+              {% if a.user_id != request.user.pk %}
+              <form method="post" action="{% url 'permissions:role_remove' church_slug=church.slug pk=a.pk %}">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Remove this role?">Remove</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="text-center text-muted py-3">No roles assigned.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card tcs-card"><div class="card-body">
+      <h2 class="h5">Assign a role</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "base/_form.html" with form=form %}
+        <button type="submit" class="btn btn-primary">Assign role</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

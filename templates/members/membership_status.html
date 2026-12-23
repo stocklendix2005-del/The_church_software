@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% block title %}Membership status{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="card tcs-card shadow-sm"><div class="card-body p-4">
+    <h1 class="h3 mb-3">{{ church.name }}</h1>
+    {% if membership.status == 'pending' %}
+      <div class="alert alert-warning" role="status">
+        <strong>Your membership is awaiting approval.</strong><br>
+        A church administrator will review your request. You will be able to enter once it is approved.
+      </div>
+    {% elif membership.status == 'approved' and church.status == 'active' %}
+      <div class="alert alert-success" role="status">Your membership is approved.</div>
+      <a class="btn btn-primary" href="{% url 'members:home' church_slug=church.slug %}">Enter</a>
+    {% elif membership.status == 'approved' %}
+      <div class="alert alert-secondary" role="status">This church is currently <strong>{{ church.get_status_display|lower }}</strong>. Member areas are unavailable until it is reactivated.</div>
+    {% elif membership.status == 'rejected' %}
+      <div class="alert alert-danger" role="status"><strong>Your membership request was not approved.</strong>
+        {% if membership.status_reason %}<br>Reason: {{ membership.status_reason }}{% endif %}</div>
+    {% elif membership.status == 'suspended' %}
+      <div class="alert alert-danger" role="status"><strong>Your membership is suspended.</strong>
+        {% if membership.status_reason %}<br>Reason: {{ membership.status_reason }}{% endif %}</div>
+    {% else %}
+      <div class="alert alert-secondary" role="status">Your membership is {{ membership.get_status_display|lower }}.</div>
+    {% endif %}
+    <dl class="row mb-0 small">
+      <dt class="col-5">Requested</dt><dd class="col-7">{{ membership.registered_at|date:"j M Y" }}</dd>
+      {% if membership.member_number %}<dt class="col-5">Member number</dt><dd class="col-7">{{ membership.member_number }}</dd>{% endif %}
+    </dl>
+  </div></div>
+</div></div>
+{% endblock %}

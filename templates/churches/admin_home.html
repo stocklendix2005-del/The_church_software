@@ -1,0 +1,26 @@
+{% extends "base/base.html" %}
+{% block title %}Administration · {{ church.name }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ church.name }} · Administration</h1>
+{% include "base/_admin_tabs.html" with active="home" %}
+<div class="row g-3">
+  {% if 'membership.view' in church_perms %}
+    <div class="col-md-4"><div class="card tcs-card h-100"><div class="card-body">
+      <h2 class="h5">Members</h2><p class="text-muted">Review requests and manage membership status.</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'members:list' church_slug=church.slug %}">Open</a>
+    </div></div></div>
+  {% endif %}
+  {% if 'roles.assign' in church_perms %}
+    <div class="col-md-4"><div class="card tcs-card h-100"><div class="card-body">
+      <h2 class="h5">Roles</h2><p class="text-muted">Assign church roles to approved members.</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'permissions:roles' church_slug=church.slug %}">Open</a>
+    </div></div></div>
+  {% endif %}
+  {% if 'church.manage' in church_perms %}
+    <div class="col-md-4"><div class="card tcs-card h-100"><div class="card-body">
+      <h2 class="h5">Church profile</h2><p class="text-muted">Update contact details, description and logo.</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'churches:profile' church_slug=church.slug %}">Open</a>
+    </div></div></div>
+  {% endif %}
+</div>
+{% endblock %}

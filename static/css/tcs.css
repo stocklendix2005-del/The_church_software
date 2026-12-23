@@ -1,0 +1,27 @@
+:root {
+  --tcs-navy: #1f2a44;
+  --tcs-navy-dark: #161e33;
+  --tcs-gold: #c9a24b;
+  --tcs-cream: #f6f4ef;
+}
+body { background: var(--tcs-cream); color: #222; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, .display-6 { font-family: Georgia, "Times New Roman", serif; color: var(--tcs-navy); }
+.tcs-navbar { background: var(--tcs-navy); }
+.tcs-navbar .navbar-brand, .tcs-navbar .nav-link, .tcs-navbar .navbar-text { color: #fff; }
+.tcs-navbar .nav-link:hover, .tcs-navbar .nav-link:focus { color: var(--tcs-gold); }
+.tcs-navbar .navbar-toggler { border-color: rgba(255,255,255,.5); }
+.tcs-navbar .navbar-toggler-icon { filter: invert(1); }
+.tcs-brand-mark { color: var(--tcs-gold); }
+.tcs-card { border: 0; border-radius: .9rem; }
+.tcs-hero { background: linear-gradient(135deg, var(--tcs-navy), #34436b); color: #fff; }
+.tcs-hero h1 { color: #fff; }
+.tcs-footer { background: var(--tcs-navy-dark); color: #c8cddb; }
+.btn-primary { --bs-btn-bg: var(--tcs-navy); --bs-btn-border-color: var(--tcs-navy);
+  --bs-btn-hover-bg: var(--tcs-navy-dark); --bs-btn-hover-border-color: var(--tcs-navy-dark);
+  --bs-btn-active-bg: var(--tcs-navy-dark); --bs-btn-active-border-color: var(--tcs-navy-dark); }
+.btn-outline-primary { --bs-btn-color: var(--tcs-navy); --bs-btn-border-color: var(--tcs-navy);
+  --bs-btn-hover-bg: var(--tcs-navy); --bs-btn-hover-border-color: var(--tcs-navy); }
+.nav-pills .nav-link.active { background: var(--tcs-navy); }
+.nav-pills .nav-link { color: var(--tcs-navy); }
+a { color: #2b4a9b; }
+:focus-visible { outline: 3px solid var(--tcs-gold); outline-offset: 2px; }

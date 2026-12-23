@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}
+{% block title %}My churches{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Welcome, {{ user.get_short_name }}</h1>
+{% if memberships %}
+  <div class="row g-3">
+    {% for m in memberships %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card tcs-card h-100"><div class="card-body">
+          <h2 class="h5">{{ m.church.name }}</h2>
+          <p class="mb-2"><span class="badge text-bg-{% if m.status == 'approved' %}success{% elif m.status == 'pending' %}warning{% else %}secondary{% endif %}">{{ m.get_status_display }}</span></p>
+          {% if m.is_approved and m.church.status == 'active' %}
+            <a class="btn btn-primary btn-sm" href="{% url 'members:home' church_slug=m.church.slug %}">Open</a>
+          {% else %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'members:status' church_slug=m.church.slug %}">View status</a>
+          {% endif %}
+        </div></div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">You are not a member of any church yet.</div>
+{% endif %}
+{% endblock %}
